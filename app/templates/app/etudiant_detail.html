@@ -243,7 +243,7 @@
     <div class="print-header-meta">
         Étudiant(e) : <strong>{{ etudiant.noms }}</strong> &nbsp;|&nbsp;
         Matricule : <strong>{{ etudiant.numero_etudiant }}</strong> &nbsp;|&nbsp;
-        <promotion : <strong>{{ etudiant.promotion.nom }}</strong>
+        <promotion : <strong>{{ derniere_promotion_l3.nom|default:etudiant.promotion.nom }}</strong>
         {% if etudiant.date_naissance %} &nbsp;|&nbsp; Né(e) le : <strong>{{ etudiant.date_naissance|date:"d/m/Y" }}</strong>{% endif %}
         {% if etudiant.lieu_naissance %} &nbsp;|&nbsp; Lieu de naissance : <strong>{{ etudiant.lieu_naissance }}</strong>{% endif %}
         {% if grille_ligne %} &nbsp;|&nbsp; Année académique : <strong>{{ grille_ligne.grille.annee_academique }}</strong>{% endif %}
@@ -305,7 +305,7 @@
                     <span class="text-muted small d-block">Promotion</span>
                     <a href="{% url 'promotion_detail' etudiant.promotion.pk %}"
                        class="fw-semibold text-decoration-none text-dark">
-                        <i class="bi bi-diagram-3 me-1 text-primary"></i>{{ etudiant.promotion.nom }}
+                        <i class="bi bi-diagram-3 me-1 text-primary"></i>{{ derniere_promotion_l3.nom|default:etudiant.promotion.nom }}
                     </a>
                 </div>
                 <div class="col-md-3">
@@ -700,7 +700,7 @@
         <div class="alert alert-info d-flex align-items-center mb-4">
             <i class="bi bi-info-circle-fill me-2 fs-5"></i>
             <div>
-                Aucune grille de délibération n'a encore été importée pour la promotion <strong>{{ etudiant.promotion.nom }}</strong>.
+                Aucune grille de délibération n'a encore été importée pour la promotion <strong>{{ derniere_promotion_l3.nom|default:etudiant.promotion.nom }}</strong>.
                 <a href="{% url 'import_excel' %}?type=grilles" class="alert-link ms-1">Importer une grille Excel</a>.
             </div>
         </div>
@@ -716,7 +716,7 @@
     <div class="card shadow-sm card-parcours mb-4 no-print">
         <div class="card-header bg-white py-2">
             <h5 class="mb-0 fw-semibold">
-                <i class="bi bi-signpost-split me-2 text-secondary"></i>Promotion : <strong>{% if etudiant.promotion.nom == 'Bachelier LCF' or etudiant.promotion.nom == 'Bachelier LSI' or etudiant.promotion.nom == 'Bachelier LTS' %}L3{% else %}{{ etudiant.promotion.nom }}{% endif %}</strong>
+                <i class="bi bi-signpost-split me-2 text-secondary"></i>Promotion : <strong>{{ derniere_promotion_l3.nom|default:etudiant.promotion.nom }}</strong>
                     <br>
                     Parcours académique ({{ parcours|length }} année{{ parcours|length|pluralize }})
             </h5>
@@ -1008,7 +1008,7 @@
 
        Le titre du document est remplacé le temps de l'impression : c'est lui
        que propose par défaut « Enregistrer au format PDF ». */
-    var titreUesAReprendre = "UE à reprendre — {{ etudiant.noms|escapejs }}{% if etudiant.numero_etudiant %} ({{ etudiant.numero_etudiant|escapejs }}){% endif %} — {{ etudiant.promotion.nom|escapejs }}";
+    var titreUesAReprendre = "UE à reprendre — {{ etudiant.noms|escapejs }}{% if etudiant.numero_etudiant %} ({{ etudiant.numero_etudiant|escapejs }}){% endif %} — {{ derniere_promotion_l3.nom|default:etudiant.promotion.nom|escapejs }}";
     var titreInitial = null;
 
     function imprimerUesAReprendre() {

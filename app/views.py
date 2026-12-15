@@ -891,8 +891,18 @@ class EtudiantDetailView(DetailView):
             GrilleEtudiant.objects
             .select_related('grille', 'grille__promotion', 'grille__session')
             .filter(etudiant=etudiant)
-            .order_by('-grille__annee_academique', '-grille__id')
-        )
+            .order_by('-grille__annee_academique', '-grille__id'))
+
+        # Dernière promotion L3 de l'étudiant (via ses grilles archivées,
+        # triées de la plus récente à la plus ancienne). Elle remplace le
+        # libellé de la promotion administrative actuelle (ex. « Bachelier
+        # LTS ») dans l'affichage du parcours de l'étudiant.
+        derniere_promotion_l3 = None
+        for ligne in grille_lignes:
+            if ligne.grille.promotion.est_l3:
+                derniere_promotion_l3 = ligne.grille.promotion
+                break
+
 
         selected_grille_id = self.request.GET.get('grille')
         grille_ligne = None
@@ -1082,6 +1092,7 @@ class EtudiantDetailView(DetailView):
             'nb_credits_a_reprendre': sum(e['credits'] for e in ues_a_reprendre),
             'cotation_tutore': cotation_tutore,
             'est_l3': etudiant.promotion.est_l3,
+            'derniere_promotion_l3': derniere_promotion_l3,
         })
         return ctx
 
@@ -1120,6 +1131,13 @@ def etudiant_releve_global(request, pk):
         .filter(etudiant=etudiant)
         .exclude(grille__promotion__nom__in=exclusion_noms)
         .order_by('-grille__annee_academique', '-grille__id'))
+    # Dernière promotion L3 de l'étudiant (pour l'affichage du libellé de
+    # promotion dans le relevé global).
+    derniere_promotion_l3 = None
+    for ligne in grille_lignes:
+        if ligne.grille.promotion.est_l3:
+            derniere_promotion_l3 = ligne.grille.promotion
+            break
 
     # Une requête par collection (UE et notes), pas une par année : les
     # résultats sont indexés en mémoire, comme sur la fiche étudiant.
@@ -1201,6 +1219,10 @@ def etudiant_releve_global(request, pk):
                  .select_related('promotion')),
             None)
 
+    # Nom du secrétaire académique pour la signature : valeur officielle
+    # identique à l'attestation PDF (Prof. EMMANUEL MUSUYI MUKADI).
+    secretaire_nom = 'Prof. EMMANUEL MUSUYI MUKADI'
+
     return render(request, 'app/etudiant_releve_global.html', {
         'etudiant': etudiant,
         'annees': annees,
@@ -1210,6 +1232,9 @@ def etudiant_releve_global(request, pk):
         'moyenne_globale': moyenne_globale,
         'periode': periode,
         'etape_courante': etape_courante,
+        'derniere_promotion_l3': derniere_promotion_l3,
+        'est_bachelier': etudiant.promotion.nom.startswith('Bachelier') if etudiant.promotion else False,
+        'secretaire_nom': secretaire_nom,
     })
 
 
